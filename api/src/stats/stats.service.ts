@@ -78,15 +78,7 @@ export class StatsService {
   }
 
   async getPersonalRecords(userId: string): Promise<PersonalRecord[]> {
-    const rows = await this.setsRepository.query<
-      {
-        exercise_id: string;
-        exercise_slug: string;
-        max_weight_kg: string;
-        muscle_group: MuscleGroup;
-        performed_at: Date | null;
-      }[]
-    >(
+    const rows = (await this.setsRepository.query(
       `SELECT sub.exercise_id, sub.exercise_slug, sub.max_weight_kg, sub.muscle_group, sub.performed_at
        FROM (
          SELECT DISTINCT ON (ss.exercise_id)
@@ -104,7 +96,13 @@ export class StatsService {
        ) sub
        ORDER BY sub.exercise_slug ASC`,
       [userId],
-    );
+    )) as {
+        exercise_id: string;
+        exercise_slug: string;
+        max_weight_kg: string;
+        muscle_group: MuscleGroup;
+        performed_at: Date | null;
+      }[];
 
     return rows.map((r) => ({
       exercise_id: r.exercise_id,

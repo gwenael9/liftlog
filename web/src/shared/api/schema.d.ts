@@ -440,7 +440,7 @@ export interface components {
             /** Format: date-time */
             created_at: string;
             /**
-             * @description Record personnel de l'utilisateur courant : charge max (ex. "100 kg") pour strength, durée max (ex. "45 min") pour duration. Null si aucune série.
+             * @description Record personnel de l'utilisateur courant : charge max (ex. "100 kg") pour strength, durÃ©e max (ex. "45 min") pour duration. Null si aucune sÃ©rie.
              * @example 100 kg
              */
             pr?: string | null;
