@@ -53,14 +53,7 @@ export class WorkoutSessionsService {
           : a.set_index - b.set_index,
       );
 
-      const prRows = await this.sessionsRepository.query<
-        {
-          exercise_id: string;
-          max_weight: string;
-          pr_session_id: string;
-          pr_set_index: string;
-        }[]
-      >(
+      const prRows = (await this.sessionsRepository.query(
         `SELECT DISTINCT ON (ss.exercise_id)
            ss.exercise_id,
            ss.weight_kg AS max_weight,
@@ -75,7 +68,12 @@ export class WorkoutSessionsService {
                   s.scheduled_date ASC,
                   ss.set_index ASC`,
         [userId],
-      );
+      )) as {
+        exercise_id: string;
+        max_weight: string;
+        pr_session_id: string;
+        pr_set_index: string;
+      }[];
       const prByExercise = new Map(
         prRows.map((r) => [
           r.exercise_id,
