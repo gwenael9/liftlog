@@ -31,6 +31,7 @@ export const emptySegment = (): SegmentEditValue => ({
 export interface ExerciseGroup {
   exerciseId: string;
   exerciseSlug: string;
+  exercisePr: string | null;
   trackingType: TrackingType;
   exerciseOrder: number;
   sets: SetResponseDto[];

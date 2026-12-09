@@ -88,7 +88,8 @@ export function ExerciseCard({
           <span className="text-sm font-normal text-muted-foreground">
             #{group.exerciseOrder + 1}
           </span>
-          <span className="flex-1">{t(`exercises.${group.exerciseSlug}`)}</span>
+          <span >{t(`exercises.${group.exerciseSlug}`)}</span>
+          <span className="flex-1 text-xs text-muted-foreground">{group.exercisePr}</span>
           <span className="text-sm font-normal text-muted-foreground">
             ×{totalSets}
           </span>

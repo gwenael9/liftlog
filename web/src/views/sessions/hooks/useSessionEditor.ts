@@ -108,6 +108,9 @@ export function useSessionEditor(id: string) {
           | "duration",
         exerciseOrder: orderOverride[exId] ?? sets[0].exercise_order,
         sets,
+        // Le PR vient de la liste des exercices : l'exercice embarqué dans
+        // chaque série ne le porte pas.
+        exercisePr: exercises?.find((e) => e.id === exId)?.pr ?? null,
       }))
       .sort((a, b) => a.exerciseOrder - b.exerciseOrder);
 
@@ -126,6 +129,7 @@ export function useSessionEditor(id: string) {
         exerciseOrder:
           orderOverride[exId] ?? serverGroups.length + pendingGroups.length,
         sets: [],
+        exercisePr: exInfo.pr ?? null,
       });
     }
 

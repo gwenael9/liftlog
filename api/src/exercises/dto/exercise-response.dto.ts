@@ -25,4 +25,12 @@ export class ExerciseResponseDto {
 
   @ApiProperty({ format: "date-time" })
   created_at: Date;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description:
+      "Record personnel de l'utilisateur courant : charge max (ex. \"100 kg\") pour strength, durée max (ex. \"45 min\") pour duration. Null si aucune série.",
+    example: "100 kg",
+  })
+  pr?: string | null;
 }

@@ -4,6 +4,7 @@ import { NotFoundException, ForbiddenException } from "@nestjs/common";
 import { Repository } from "typeorm";
 import { ExercisesService } from "./exercises.service";
 import { Exercise, MuscleGroup, TrackingType } from "./entities/exercise.entity";
+import { SessionSet } from "../session-sets/entities/session-set.entity";
 
 type MockRepo = Partial<Record<keyof Repository<Exercise>, jest.Mock>>;
 
@@ -15,9 +16,23 @@ const createMockRepo = (): MockRepo => ({
   remove: jest.fn(),
 });
 
+const createMockSetsRepo = (rows: unknown[] = []) => {
+  const qb = {
+    innerJoin: jest.fn().mockReturnThis(),
+    where: jest.fn().mockReturnThis(),
+    andWhere: jest.fn().mockReturnThis(),
+    select: jest.fn().mockReturnThis(),
+    addSelect: jest.fn().mockReturnThis(),
+    groupBy: jest.fn().mockReturnThis(),
+    getRawMany: jest.fn().mockResolvedValue(rows),
+  };
+  return { qb, repo: { createQueryBuilder: jest.fn().mockReturnValue(qb) } };
+};
+
 describe("ExercisesService", () => {
   let service: ExercisesService;
   let repo: MockRepo;
+  let sets: ReturnType<typeof createMockSetsRepo>;
 
   const globalExercise: Exercise = {
     id: "ex-global",
@@ -40,10 +55,12 @@ describe("ExercisesService", () => {
 
   beforeEach(async () => {
     repo = createMockRepo();
+    sets = createMockSetsRepo();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ExercisesService,
         { provide: getRepositoryToken(Exercise), useValue: repo },
+        { provide: getRepositoryToken(SessionSet), useValue: sets.repo },
       ],
     }).compile();
 
@@ -62,7 +79,40 @@ describe("ExercisesService", () => {
           { created_by: "user-1" },
         ],
       });
-      expect(result).toEqual([globalExercise, ownedExercise]);
+      expect(result).toEqual([
+        { ...globalExercise, pr: null },
+        { ...ownedExercise, pr: null },
+      ]);
+    });
+
+    it("attaches the user's PR (max weight or max duration)", async () => {
+      const durationExercise: Exercise = {
+        ...globalExercise,
+        id: "ex-plank",
+        slug: "plank",
+        tracking_type: TrackingType.DURATION,
+      };
+      repo.find!.mockResolvedValue([globalExercise, durationExercise, ownedExercise]);
+      sets.qb.getRawMany.mockResolvedValue([
+        { exercise_id: "ex-global", max_weight_kg: "102.50", max_duration_min: null },
+        { exercise_id: "ex-plank", max_weight_kg: null, max_duration_min: 4 },
+      ]);
+
+      const result = await service.findAll("user-1", undefined, false);
+
+      expect(sets.qb.where).toHaveBeenCalledWith("s.user_id = :userId", {
+        userId: "user-1",
+      });
+      expect(result.map((e) => e.pr)).toEqual(["102.5 kg", "4 min", null]);
+    });
+
+    it("skips the PR query when no exercise matches", async () => {
+      repo.find!.mockResolvedValue([]);
+
+      const result = await service.findAll("user-1", undefined, false);
+
+      expect(result).toEqual([]);
+      expect(sets.repo.createQueryBuilder).not.toHaveBeenCalled();
     });
 
     it("returns all exercises unfiltered by ownership for admin", async () => {
@@ -96,7 +146,7 @@ describe("ExercisesService", () => {
 
       const result = await service.findOne("ex-global", "user-1", false);
 
-      expect(result).toEqual(globalExercise);
+      expect(result).toEqual({ ...globalExercise, pr: null });
     });
 
     it("throws NotFoundException when missing", async () => {
@@ -120,7 +170,7 @@ describe("ExercisesService", () => {
 
       const result = await service.findOne("ex-owned", "other-user", true);
 
-      expect(result).toEqual(ownedExercise);
+      expect(result).toEqual({ ...ownedExercise, pr: null });
     });
   });
 
