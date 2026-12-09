@@ -29,7 +29,7 @@ export class ExerciseResponseDto {
   @ApiPropertyOptional({
     nullable: true,
     description:
-      "Record personnel de l'utilisateur courant : charge max (ex. \"100 kg\") pour strength, durée max (ex. \"45 min\") pour duration. Null si aucune série.",
+      "Record personnel de l'utilisateur courant : charge max (ex. \"100 kg\") pour strength, durÃ©e max (ex. \"45 min\") pour duration. Null si aucune sÃ©rie.",
     example: "100 kg",
   })
   pr?: string | null;
