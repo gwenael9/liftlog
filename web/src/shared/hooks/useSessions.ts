@@ -77,7 +77,7 @@ export function useCreateSet(sessionId: string) {
       if (error) throw error;
       return data!;
     },
-    // ["exercises"] porte le PR de l'utilisateur, recalculé depuis ses séries.
+    // ["exercises"] porte le PR de l'utilisateur, recalculÃ© depuis ses sÃ©ries.
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["session", sessionId] });
       queryClient.invalidateQueries({ queryKey: ["exercises"] });
@@ -93,7 +93,7 @@ export function useUpdateSet(sessionId: string) {
       if (error) throw error;
       return data!;
     },
-    // ["exercises"] porte le PR de l'utilisateur, recalculé depuis ses séries.
+    // ["exercises"] porte le PR de l'utilisateur, recalculÃ© depuis ses sÃ©ries.
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["session", sessionId] });
       queryClient.invalidateQueries({ queryKey: ["exercises"] });
@@ -109,7 +109,7 @@ export function useBulkUpdateSets(sessionId: string) {
       if (error) throw error;
       return data!;
     },
-    // ["exercises"] porte le PR de l'utilisateur, recalculé depuis ses séries.
+    // ["exercises"] porte le PR de l'utilisateur, recalculÃ© depuis ses sÃ©ries.
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["session", sessionId] });
       queryClient.invalidateQueries({ queryKey: ["exercises"] });
@@ -124,7 +124,7 @@ export function useDeleteSet(sessionId: string) {
       const { error } = await sessionsApi.removeSet(sessionId, id);
       if (error) throw error;
     },
-    // ["exercises"] porte le PR de l'utilisateur, recalculé depuis ses séries.
+    // ["exercises"] porte le PR de l'utilisateur, recalculÃ© depuis ses sÃ©ries.
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["session", sessionId] });
       queryClient.invalidateQueries({ queryKey: ["exercises"] });
